@@ -50,7 +50,7 @@ export function drawVoxelField(ctx) {
   }
 }
 
-export function drawVoxelAsteroid(ctx, radius) {
+export function drawVoxelAsteroid(ctx, radius, hasSeam) {
   ctx.scale(radius / 23, radius / 23);
   polygon(ctx, '#101c19', [[-22, -10], [0, -22], [22, -10], [22, 11], [0, 23], [-22, 11]]);
   polygon(ctx, '#94bb72', [[-20, -10], [0, -20], [20, -10], [0, 0]]);
@@ -60,6 +60,16 @@ export function drawVoxelAsteroid(ctx, radius) {
   polygon(ctx, '#65936a', [[2, -13], [8, -16], [13, -13], [7, -10]]);
   polygon(ctx, '#7bd5ab', [[-15, -2], [-10, 0], [-10, 5], [-15, 3]]);
   polygon(ctx, '#559f7d', [[9, 4], [15, 1], [15, 6], [9, 9]]);
+
+  if (hasSeam) {
+    // Keep the crack within the hit band around the cube's local x axis.
+    ctx.strokeStyle = '#dbeaa8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-20, 0); ctx.lineTo(-9, 0); ctx.lineTo(-6, -2);
+    ctx.lineTo(3, 2); ctx.lineTo(7, 0); ctx.lineTo(20, 0);
+    ctx.stroke();
+  }
 }
 
 export function drawVoxelSentinel(ctx, elapsed) {
