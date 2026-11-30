@@ -49,7 +49,7 @@ test('firing has a cooldown and expired bullets disappear', () => {
 });
 
 test('limited ammo is spent only on emitted shots and the last shot keeps moving', () => {
-  const initial = scene({ ammoLimit: 2 });
+  const initial = scene({ mode: 'survival', ammoLimit: 2 });
   let game = stepGame(initial, { fire: true }, 0.01);
   assert.equal(initial.ammoRemaining, 2);
   assert.equal(game.ammoRemaining, 1);
@@ -73,7 +73,7 @@ test('limited ammo is spent only on emitted shots and the last shot keeps moving
 });
 
 test('a new life keeps the remaining ammo and a new game refills it', () => {
-  const game = stepGame(scene({ ammoLimit: 2 }), { fire: true }, 0.01);
+  const game = stepGame(scene({ mode: 'survival', ammoLimit: 2 }), { fire: true }, 0.01);
   game.asteroids[0].x = game.ship.x;
   game.asteroids[0].y = game.ship.y;
   const respawned = stepGame(game, {}, 0.01);
@@ -169,7 +169,13 @@ test('game parameters reject non-finite and invalid values', () => {
 
 test('ammo limits must be positive safe integers when supplied', () => {
   for (const ammoLimit of [null, '2', 0, -1, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
-    assert.throws(() => createGame({ ammoLimit }), /ammoLimit/);
+    assert.throws(() => createGame({ mode: 'survival', ammoLimit }), /positive safe integer/);
   }
-  assert.equal(createGame({ ammoLimit: Number.MAX_SAFE_INTEGER }).ammoRemaining, Number.MAX_SAFE_INTEGER);
+  assert.equal(createGame({ mode: 'survival', ammoLimit: Number.MAX_SAFE_INTEGER }).ammoRemaining, Number.MAX_SAFE_INTEGER);
+});
+
+test('ammo limits require a mission that can end without firing', () => {
+  for (const mode of [undefined, 'waves', 'clear']) {
+    assert.throws(() => createGame({ mode, ammoLimit: 3 }), /ammoLimit requires survival or dream-rally/);
+  }
 });

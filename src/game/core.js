@@ -28,8 +28,13 @@ export function validateSettings({
   if (!Number.isFinite(asteroidSpeed) || asteroidSpeed <= 0) {
     throw new RangeError('asteroidSpeed must be finite and positive');
   }
-  if (ammoLimit !== undefined && (!Number.isSafeInteger(ammoLimit) || ammoLimit < 1)) {
-    throw new RangeError('ammoLimit must be a positive safe integer');
+  if (ammoLimit !== undefined) {
+    if (!Number.isSafeInteger(ammoLimit) || ammoLimit < 1) {
+      throw new RangeError('ammoLimit must be a positive safe integer');
+    }
+    if (mode !== 'survival' && mode !== 'dream-rally') {
+      throw new TypeError('ammoLimit requires survival or dream-rally mode');
+    }
   }
 }
 
