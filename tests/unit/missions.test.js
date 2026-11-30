@@ -43,6 +43,16 @@ test('mission themes are validated and do not change the simulation', () => {
   }
 });
 
+test('the mission catalog validates and forwards optional ammo limits', () => {
+  const legacy = validateMission(fixture);
+  const limited = validateMission({ ...fixture, ammoLimit: 8 });
+  assert.equal(Object.hasOwn(legacy, 'ammoLimit'), false);
+  assert.equal(Object.hasOwn(createGame(legacy), 'ammoRemaining'), false);
+  assert.equal(limited.ammoLimit, 8);
+  assert.equal(createGame(limited).ammoRemaining, 8);
+  assert.throws(() => validateMission({ ...fixture, ammoLimit: 0 }), /ammoLimit/);
+});
+
 test('Barbie preset starts a three-stage rally and restarts deterministically', () => {
   const mission = validateMission(presets().find(mission => mission.id === 'barbie-dream-orbit'));
   const initial = createGame(mission);
